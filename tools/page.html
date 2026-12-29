@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="$lang">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="$description">
+    <meta property="og:title" content="$title">
+    <meta property="og:description" content="$description">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://skyexit.github.io/assets/day.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/assets/skyexit.svg" type="image/svg+xml">
+    <link rel="preload" href="/assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+    $links
+    <title>$title</title>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+    <script defer src="/app.js"></script>
+  </head>
+  <body class="$page">
+    <a class="skip" href="#content">$skip</a>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="$home"><img src="/assets/skyexit.svg" width="44" height="40" alt="">SkyExit</a>
+        <a class="github" href="https://github.com/SkyExit" aria-label="GitHub" rel="noreferrer">$github<span>GitHub</span></a>
+        <div class="languages" aria-label="$language">$languages</div>
+        <button id="theme" type="button" aria-label="$dark" data-light="$light" data-dark="$dark">$moon$sun</button>
+      </nav>
+      $hero
+    </header>
+    <main class="wrap" id="content">$body</main>
+    <footer class="wrap"><span>© $year SkyExit</span>$footer</footer>
+  </body>
+</html>

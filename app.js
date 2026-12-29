@@ -1,87 +1,65 @@
-(function () {
-  'use strict';
-
-  const grid = document.querySelector('#projects-grid');
-  const count = document.querySelector('#project-count');
-  const error = document.querySelector('#load-error');
-  const year = document.querySelector('#year');
-
-  if (year) {
-    year.textContent = String(new Date().getFullYear());
+(() => {
+  const root = document.documentElement;
+  function save(key, value) {
+    try { localStorage.setItem('skyexit-' + key, value); } catch { /* Optional preference */ }
   }
-
-  function makeAction(label, url, variant) {
-    const link = document.createElement('a');
-    const arrow = document.createElement('span');
-
-    link.className = `card-action ${variant}`;
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noreferrer';
-    link.append(document.createTextNode(label));
-
-    arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '↗';
-    link.append(arrow);
-
-    return link;
+  const theme = document.querySelector('#theme');
+  function labelTheme() {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    theme.title = theme.dataset[next];
+    theme.setAttribute('aria-label', theme.title);
   }
+  theme.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    save('mode', root.dataset.theme);
+    labelTheme();
+  });
+  labelTheme();
 
-  function makeCard(project, index) {
-    const card = document.createElement('article');
-    const topline = document.createElement('div');
-    const number = document.createElement('p');
-    const status = document.createElement('span');
-    const title = document.createElement('h3');
-    const description = document.createElement('p');
-    const tags = document.createElement('ul');
-    const actions = document.createElement('div');
+  document.querySelectorAll('.languages a').forEach(link => {
+    link.addEventListener('click', () => save('lang', link.lang));
+  });
 
-    card.className = 'project-card';
-    card.dataset.project = project.slug;
-    topline.className = 'card-topline';
-    number.className = 'card-number';
-    number.textContent = String(index + 1).padStart(2, '0');
-    status.className = 'status-dot';
-    status.textContent = 'Live';
-    topline.append(number, status);
-
-    title.textContent = project.title;
-    description.className = 'project-description';
-    description.textContent = project.description;
-
-    tags.className = 'tags';
-    project.tags.forEach((tag) => {
-      const item = document.createElement('li');
-      item.textContent = tag;
-      tags.append(item);
-    });
-
-    actions.className = 'card-actions';
-    actions.append(
-      makeAction('Website öffnen', project.siteUrl, 'primary'),
-    );
-
-    if (project.repoUrl) actions.append(makeAction('Repository', project.repoUrl, 'secondary'));
-
-    card.append(topline, title, description, tags, actions);
-    return card;
-  }
-
-  try {
-    const projects = window.SKYPAGES_PROJECTS;
-
-    if (!grid || !count || !Array.isArray(projects) || projects.length === 0) {
-      throw new Error('No projects configured.');
+  const search = document.querySelector('#search');
+  if (!search) return;
+  const empty = document.querySelector('#empty');
+  const clear = document.querySelector('search button');
+  const groups = [...document.querySelectorAll('.group')];
+  const clean = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f’'\s-]/g, '');
+  function update() {
+    const query = clean(search.value);
+    let count = 0;
+    for (const group of groups) {
+      const category = clean(group.querySelector('h2').textContent);
+      const items = [...group.querySelectorAll('li')];
+      for (const item of items) {
+        const text = clean(item.textContent + item.dataset.project);
+        item.hidden = !category.includes(query) && !text.includes(query);
+        if (!item.hidden) count++;
+      }
+      group.hidden = items.every(item => item.hidden);
     }
-
-    const fragment = document.createDocumentFragment();
-    projects.forEach((project, index) => fragment.append(makeCard(project, index)));
-    grid.replaceChildren(fragment);
-    count.textContent = `${projects.length} ${projects.length === 1 ? 'Projekt' : 'Projekte'}`;
-  } catch (renderError) {
-    if (count) count.textContent = 'Nicht verfügbar';
-    if (error) error.hidden = false;
-    console.error('Project list could not be rendered.', renderError);
+    empty.hidden = count > 0;
+    clear.hidden = !search.value;
+    document.querySelector('search kbd').hidden = !clear.hidden;
+    document.querySelector('#results').textContent = root.lang === 'de'
+      ? count + (count === 1 ? ' Projekt' : ' Projekte')
+      : count + (count === 1 ? ' project' : ' projects');
   }
+  function reset() {
+    search.value = '';
+    update();
+    search.focus();
+  }
+  search.addEventListener('input', update);
+  clear.addEventListener('click', reset);
+  empty.querySelector('button').addEventListener('click', reset);
+  document.addEventListener('keydown', event => {
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && document.activeElement !== search) {
+      event.preventDefault();
+      search.focus();
+    }
+    if (event.key === 'Escape' && document.activeElement === search) reset();
+  });
+  window.addEventListener('pageshow', update);
 })();
